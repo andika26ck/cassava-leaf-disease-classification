@@ -61,13 +61,32 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 Buka `http://127.0.0.1:8000`. API tersedia pada `/api/health`, `/api/predict`, dan `/api/metrics`. Frontend menampilkan hasil per model hanya setelah artefak evaluasi tersedia. Inferensi memvalidasi JPEG/PNG aktual dengan batas 10 MB. Grad-CAM mengacu pada layer fitur terakhir dan prediction gambar yang sama.
 
-## Demo publik
+## Demo publik gratis
 
-Repo ini memiliki `Dockerfile` dan `render.yaml` untuk deploy sebagai satu layanan FastAPI + React di Render. Blueprint memakai free web service dan health check `/api/health`; layanan gratis dapat sleep setelah idle dan cold start pertama lebih lama. Checkpoint dua model (~11 MB total), metrik, dan kurva training ikut repo agar inferensi publik siap; dataset, ZIP, split rows, dan audit image tetap tidak ikut. Deployment memerlukan repo GitHub terhubung ke akun Render lalu membuat Blueprint dari repo ini. Sesudah deploy, URL publik akan diberikan Render. Jika batas RAM free plan tidak cukup untuk PyTorch, gunakan instance yang lebih besar.
+Frontend React/Vite dapat dipasang sebagai project Vercel Hobby gratis. API FastAPI dan PyTorch dipasang sebagai container di Railway Free. Railway memberi $5 kredit resource per bulan tanpa kartu kredit; service tidur setelah tidak aktif dan akan bangun ketika ada request. Jika pemakaian bulanan melampaui kredit, service berhenti sampai kredit bulanan berikutnya. Ini cocok untuk demo kelas dengan trafik ringan, bukan layanan yang dijamin selalu aktif.
+
+### 1. Deploy backend ke Railway
+
+1. Hubungkan repository GitHub ini ke Railway dan buat project dari repository.
+2. Pastikan konfigurasi build memakai `railway.json` di root dan Dockerfile `backend/Dockerfile`.
+3. Buat domain publik untuk service dari menu **Settings → Networking → Generate Domain**.
+4. Tambahkan variable `CORS_ORIGINS` berisi alamat Vercel setelah frontend dibuat, misalnya `https://nama-project.vercel.app`. Untuk beberapa alamat, pisahkan dengan koma.
+5. Pastikan deployment sehat dengan membuka `https://DOMAIN-RAILWAY/api/health`. Response harus menunjukkan `status: ok` dan dua model tersedia.
+
+### 2. Deploy frontend ke Vercel
+
+1. Import repository GitHub yang sama di Vercel.
+2. Set **Root Directory** ke `frontend`; framework preset **Vite**.
+3. Tambahkan environment variable `VITE_API_URL` dengan alamat backend Railway, misalnya `https://DOMAIN-RAILWAY` tanpa garis miring di akhir.
+4. Deploy. Vercel Hobby menyediakan hosting statis dan batas pemakaian bulanan gratis; bila batas terlampaui, fitur terkait dijeda sampai kuota pulih.
+5. Salin domain Vercel, masukkan ke variable Railway `CORS_ORIGINS`, lalu redeploy backend agar browser diizinkan memanggil API.
+6. Uji halaman analisis, metrik, unggah gambar, dan Grad-CAM dari domain Vercel. Request pertama setelah Railway tidur bisa lambat.
+
+Checkpoint dua model (~11 MB total), metrik, dan kurva training disertakan agar API publik siap; dataset, ZIP, split rows, dan audit image tidak ikut. Jika Railway Free tidak dapat memuat PyTorch karena kebutuhan RAM atau kredit pemakaian, inferensi publik tidak akan aktif di kuota gratis tersebut.
 
 ## Keterbatasan
 
-Pembagian random stratified bisa menempatkan foto duplikat dekat satu sama lain; laporan validasi mendeteksi hash identik, namun manifest saat ini belum melakukan group split otomatis. Data berasal dari kompetisi, kondisi lapangan bisa berbeda. Grad-CAM menunjukkan kontribusi aktivasi pada prediksi dan bukan bukti diagnosis yang benar atau lokalisasi penyakit. Review contoh benar/salah dan hasil metrik aktual masih perlu dilakukan sesudah training.
+Pembagian random stratified bisa menempatkan foto duplikat dekat satu sama lain; laporan validasi mendeteksi hash identik, namun manifest saat ini belum melakukan group split otomatis. Data berasal dari kompetisi, kondisi lapangan bisa berbeda. Grad-CAM menunjukkan kontribusi aktivasi pada prediksi dan bukan bukti diagnosis yang benar atau lokalisasi penyakit. Railway Free tidur saat sepi, memakai kredit bulanan, dan cold start dapat memperlambat request pertama.
 
 ## Struktur
 
@@ -77,4 +96,3 @@ Pembagian random stratified bisa menempatkan foto duplikat dekat satu sama lain;
 - `docs/`: brief dan protokol eksperimen/API/UI
 - `data/raw/`, `backend/artifacts/`: data dan hasil lokal yang di-ignore
 
-Repo GitHub tercatat di brief, tetapi folder kerja ini tidak memiliki metadata Git lokal. Tidak ada commit atau push.

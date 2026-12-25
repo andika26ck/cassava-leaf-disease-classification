@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
 type Metric = {status:string; accuracy?:number; macro_f1?:number; weighted_f1?:number; inference_ms_per_image?:number; device?:string; per_class?:{name:string;recall:number;f1:number}[]; confusion_matrix?:number[][]; timestamp?:string; majority_baseline?:{predicted_class:string;accuracy:number;macro_f1:number;weighted_f1:number}; training?:{curves:{epoch:number;loss:number;val_macro_f1:number}[];seconds:number;gpu?:string|null}}
 type Result = {predicted_class:{name:string};confidence:number;probabilities:{name:string;probability:number}[];gradcam:{available:boolean;overlay_data_url:string|null};notice:string}
 export default function App() {
   const [page,setPage]=useState(()=>['analysis','evaluation','dataset'].includes(location.hash.slice(1))?location.hash.slice(1):'analysis'),[file,setFile]=useState<File|null>(null),[preview,setPreview]=useState(''),[model,setModel]=useState('mobilenet_v2'),[busy,setBusy]=useState(false),[result,setResult]=useState<Result|null>(null),[opacity,setOpacity]=useState(55),[metrics,setMetrics]=useState<Record<string,Metric>>({}),[status,setStatus]=useState('memeriksa layanan')
   useEffect(()=>{if(!file){setPreview('');return}const u=URL.createObjectURL(file);setPreview(u);return()=>URL.revokeObjectURL(u)},[file])
-  useEffect(()=>{fetch('/api/health').then(r=>r.json()).then(d=>setStatus(`layanan aktif · ${d.device}`)).catch(()=>setStatus('API belum aktif')); fetch('/api/metrics').then(r=>r.json()).then(d=>setMetrics(d.models||{})).catch(()=>{})},[])
+  useEffect(()=>{fetch(`${API_BASE}/api/health`).then(r=>r.json()).then(d=>setStatus(`layanan aktif · ${d.device}`)).catch(()=>setStatus('API belum aktif')); fetch(`${API_BASE}/api/metrics`).then(r=>r.json()).then(d=>setMetrics(d.models||{})).catch(()=>{})},[])
   useEffect(()=>{const sync=()=>{const p=location.hash.slice(1);setPage(['analysis','evaluation','dataset'].includes(p)?p:'analysis')};addEventListener('hashchange',sync);return()=>removeEventListener('hashchange',sync)},[])
-  async function run(){if(!file)return;setBusy(true);setResult(null);try{const fd=new FormData();fd.append('file',file);fd.append('model',model);fd.append('gradcam','true');const r=await fetch('/api/predict',{method:'POST',body:fd});const d=await r.json();if(!r.ok)throw Error(d.detail||'Gagal');setResult(d)}catch(e){alert(e instanceof Error?e.message:'Gagal')}finally{setBusy(false)}}
+  async function run(){if(!file)return;setBusy(true);setResult(null);try{const fd=new FormData();fd.append('file',file);fd.append('model',model);fd.append('gradcam','true');const r=await fetch(`${API_BASE}/api/predict`,{method:'POST',body:fd});const d=await r.json();if(!r.ok)throw Error(d.detail||'Gagal');setResult(d)}catch(e){alert(e instanceof Error?e.message:'Gagal')}finally{setBusy(false)}}
   return (
     <main className="shell">
       <aside className="sidebar" aria-label="Navigasi utama">

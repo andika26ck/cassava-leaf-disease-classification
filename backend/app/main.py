@@ -1,7 +1,9 @@
 from pathlib import Path
 import base64, io, json
+import os
 import torch
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from PIL import Image, UnidentifiedImageError
 from torchvision import transforms
@@ -11,6 +13,8 @@ except ImportError:  # Supports the documented `cd backend; uvicorn app.main:app
     from ml import ART, NAMES, ROOT, build
 
 app=FastAPI(title="Cassava Leaf Disease Classifier",version="1.0.0")
+origins=[origin.strip() for origin in os.environ.get("CORS_ORIGINS", "http://127.0.0.1:5173,http://localhost:5173").split(",") if origin.strip()]
+app.add_middleware(CORSMiddleware,allow_origins=origins,allow_credentials=False,allow_methods=["GET","POST","OPTIONS"],allow_headers=["*"])
 DEVICE=torch.device("cuda" if torch.cuda.is_available() else "cpu")
 MODELS={}; TRANSFORM=transforms.Compose([transforms.Resize((224,224)),transforms.ToTensor(),transforms.Normalize([.485,.456,.406],[.229,.224,.225])])
 NOTICE="Hasil ini adalah prediksi model untuk demonstrasi akademik, bukan diagnosis ahli. Grad-CAM bukan bukti batas penyakit."
