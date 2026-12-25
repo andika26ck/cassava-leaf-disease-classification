@@ -1,0 +1,52 @@
+{
+  "curves": [
+    {
+      "epoch": 1,
+      "loss": 1.0175525532874379,
+      "val_macro_f1": 0.6014433765647602
+    },
+    {
+      "epoch": 2,
+      "loss": 0.760149071126254,
+      "val_macro_f1": 0.649837035129859
+    },
+    {
+      "epoch": 3,
+      "loss": 0.684425489760323,
+      "val_macro_f1": 0.6791872599915444
+    },
+    {
+      "epoch": 4,
+      "loss": 0.6310816942579973,
+      "val_macro_f1": 0.658297415873932
+    },
+    {
+      "epoch": 5,
+      "loss": 0.5834069558784063,
+      "val_macro_f1": 0.6311838838577329
+    },
+    {
+      "epoch": 6,
+      "loss": 0.5402627418348476,
+      "val_macro_f1": 0.6771325593042459
+    }
+  ],
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "cuda": "12.1",
+  "seconds": 817.9873487949371,
+  "model": "mobilenet_v2",
+  "seed": 42,
+  "started_at_utc": "2026-12-25T15:58:54.352436+00:00",
+  "epochs_completed": 6,
+  "max_epochs_requested": 8,
+  "batch_size": 16,
+  "optimizer": "AdamW",
+  "learning_rate": 0.0001,
+  "loss": "class-weighted cross entropy",
+  "image_size": 224,
+  "early_stopping_patience": 3,
+  "parameter_count": 2230277,
+  "torch": "2.5.1+cu121",
+  "torchvision": "0.20.1+cu121"
+}

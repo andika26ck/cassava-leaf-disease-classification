@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Local dataset and generated artifacts
+data/
+*.zip
+*.tfrecord
+*.tfrec
+backend/artifacts/**
+!backend/artifacts/.gitkeep
+!backend/artifacts/cnn.pt
+!backend/artifacts/mobilenet_v2.pt
+!backend/artifacts/cnn_metrics.json
+!backend/artifacts/mobilenet_v2_metrics.json
+!backend/artifacts/cnn_training.json
+!backend/artifacts/mobilenet_v2_training.json
+*.pt
+*.pth
+*.ckpt
+!backend/artifacts/cnn.pt
+!backend/artifacts/mobilenet_v2.pt
+*.log
+.env.*
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

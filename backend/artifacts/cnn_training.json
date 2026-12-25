@@ -1,0 +1,57 @@
+{
+  "curves": [
+    {
+      "epoch": 1,
+      "loss": 1.4200086733425603,
+      "val_macro_f1": 0.3189799539118269
+    },
+    {
+      "epoch": 2,
+      "loss": 1.2978895278627685,
+      "val_macro_f1": 0.39991085323279657
+    },
+    {
+      "epoch": 3,
+      "loss": 1.2331620814449498,
+      "val_macro_f1": 0.439515923733672
+    },
+    {
+      "epoch": 4,
+      "loss": 1.181853038288637,
+      "val_macro_f1": 0.4783831032977563
+    },
+    {
+      "epoch": 5,
+      "loss": 1.15614298627829,
+      "val_macro_f1": 0.47307685162199664
+    },
+    {
+      "epoch": 6,
+      "loss": 1.128170757024273,
+      "val_macro_f1": 0.4689400992721845
+    },
+    {
+      "epoch": 7,
+      "loss": 1.103926990077948,
+      "val_macro_f1": 0.4603966271932177
+    }
+  ],
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "cuda": "12.1",
+  "seconds": 886.3711225986481,
+  "model": "cnn",
+  "seed": 42,
+  "started_at_utc": "2026-12-25T15:40:09.613436+00:00",
+  "epochs_completed": 7,
+  "max_epochs_requested": 8,
+  "batch_size": 32,
+  "optimizer": "AdamW",
+  "learning_rate": 0.0003,
+  "loss": "class-weighted cross entropy",
+  "image_size": 224,
+  "early_stopping_patience": 3,
+  "parameter_count": 390661,
+  "torch": "2.5.1+cu121",
+  "torchvision": "0.20.1+cu121"
+}
