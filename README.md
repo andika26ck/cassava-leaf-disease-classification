@@ -63,30 +63,30 @@ Buka `http://127.0.0.1:8000`. API tersedia pada `/api/health`, `/api/predict`, d
 
 ## Demo publik gratis
 
-Frontend React/Vite dapat dipasang sebagai project Vercel Hobby gratis. API FastAPI dan PyTorch dipasang sebagai Docker Web Service gratis di Render. Render Free memberi 512 MB RAM, 0,1 CPU, dan 750 jam instance per workspace setiap bulan. Service tidur setelah 15 menit tanpa trafik dan cold start bisa memakan sekitar satu menit. Batas RAM berpotensi menghalangi PyTorch saat startup atau prediksi; jika itu terjadi, service ini perlu paket berbayar atau hosting lain dengan RAM lebih besar.
+Frontend React/Vite dapat dipasang sebagai project Vercel Hobby gratis. API FastAPI dan PyTorch dipasang sebagai Docker service Railway Free. Railway Free tidak meminta kartu kredit dan memberi kredit resource $5 setiap bulan. Service tidur setelah sekitar 5–10 menit idle; ketika kredit habis, service berhenti sampai siklus berikutnya. Batas resource tetap dapat menghalangi PyTorch saat startup atau prediksi, jadi cek health endpoint dan log setelah deploy.
 
-### 1. Deploy backend ke Render
+### 1. Deploy backend ke Railway
 
-1. Buat **New Web Service** dari repository GitHub ini.
-2. Pilih runtime **Docker**, biarkan Root Directory kosong, dan isi Dockerfile Path dengan `./backend/Dockerfile`.
-3. Pilih instance plan **Free** lalu deploy.
+1. Buat project baru dari repository GitHub ini.
+2. Railway membaca `railway.json` di root dan membangun service dari `backend/Dockerfile`.
+3. Buat domain publik dari **Settings → Networking → Generate Domain**.
 4. Tambahkan environment variable `CORS_ORIGINS` berisi alamat Vercel setelah frontend dibuat, misalnya `https://nama-project.vercel.app`. Untuk beberapa alamat, pisahkan dengan koma.
-5. Pastikan deployment sehat dengan membuka `https://DOMAIN-RENDER/api/health`. Response harus menunjukkan `status: ok` dan dua model tersedia.
+5. Pastikan deployment sehat dengan membuka `https://DOMAIN-RAILWAY/api/health`. Response harus menunjukkan `status: ok` dan dua model tersedia.
 
 ### 2. Deploy frontend ke Vercel
 
 1. Import repository GitHub yang sama di Vercel.
 2. Set **Root Directory** ke `frontend`; framework preset **Vite**.
-3. Tambahkan environment variable `VITE_API_URL` dengan alamat backend Render, misalnya `https://DOMAIN-RENDER` tanpa garis miring di akhir.
+3. Tambahkan environment variable `VITE_API_URL` dengan alamat backend Railway, misalnya `https://DOMAIN-RAILWAY` tanpa garis miring di akhir.
 4. Deploy. Vercel Hobby menyediakan hosting statis dan batas pemakaian bulanan gratis; bila batas terlampaui, fitur terkait dijeda sampai kuota pulih.
-5. Salin domain Vercel, masukkan ke variable Render `CORS_ORIGINS`, lalu redeploy backend agar browser diizinkan memanggil API.
-6. Uji halaman analisis, metrik, unggah gambar, dan Grad-CAM dari domain Vercel. Request pertama setelah Render tidur bisa lambat.
+5. Salin domain Vercel, masukkan ke variable Railway `CORS_ORIGINS`, lalu redeploy backend agar browser diizinkan memanggil API.
+6. Uji halaman analisis, metrik, unggah gambar, dan Grad-CAM dari domain Vercel. Request pertama setelah Railway tidur bisa lambat.
 
-Checkpoint dua model (~11 MB total), metrik, dan kurva training disertakan agar API publik siap; dataset, ZIP, split rows, dan audit image tidak ikut. Jika Render Free gagal memuat PyTorch karena batas RAM, inferensi publik tidak akan aktif pada paket gratis.
+Checkpoint dua model (~11 MB total), metrik, dan kurva training disertakan agar API publik siap; dataset, ZIP, split rows, dan audit image tidak ikut. Railway Free menyediakan sampai 1 vCPU dan 0,5 GB RAM untuk service, tetapi pemakaian dibatasi kredit bulanan. Jika service gagal memuat PyTorch atau kreditnya habis, inferensi berhenti sampai masalah resource atau kuota teratasi.
 
 ## Keterbatasan
 
-Pembagian random stratified bisa menempatkan foto duplikat dekat satu sama lain; laporan validasi mendeteksi hash identik, namun manifest saat ini belum melakukan group split otomatis. Data berasal dari kompetisi, kondisi lapangan bisa berbeda. Grad-CAM menunjukkan kontribusi aktivasi pada prediksi dan bukan bukti diagnosis yang benar atau lokalisasi penyakit. Render Free tidur saat sepi, berbagi kuota jam instance workspace, dan cold start dapat memperlambat request pertama.
+Pembagian random stratified bisa menempatkan foto duplikat dekat satu sama lain; laporan validasi mendeteksi hash identik, namun manifest saat ini belum melakukan group split otomatis. Data berasal dari kompetisi, kondisi lapangan bisa berbeda. Grad-CAM menunjukkan kontribusi aktivasi pada prediksi dan bukan bukti diagnosis yang benar atau lokalisasi penyakit. Railway Free tidur saat idle, menggunakan kredit resource bulanan, dan cold start dapat memperlambat request pertama.
 
 ## Struktur
 
