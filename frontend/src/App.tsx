@@ -5,6 +5,7 @@ import {
   Eye,
   FileText,
   History,
+  Home,
   LayoutDashboard,
   Leaf,
   Menu,
@@ -26,6 +27,7 @@ import type {
 } from './types'
 import { MODEL_LABELS, downloadFile } from './utils/format'
 import { OverviewPage } from './pages/OverviewPage'
+import { LandingPage } from './pages/LandingPage'
 import { AnalysisPage } from './pages/AnalysisPage'
 import { EvaluationPage } from './pages/EvaluationPage'
 import { ExplainabilityPage } from './pages/ExplainabilityPage'
@@ -38,6 +40,7 @@ const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
 const MAX_FILE = 10 * 1024 * 1024
 
 const NAV_ITEMS: Array<{ id: PageId; label: string; group: string; icon: typeof LayoutDashboard }> = [
+  { id: 'home', label: 'Beranda', group: 'UTAMA', icon: Home },
   { id: 'overview', label: 'Ringkasan', group: 'UTAMA', icon: LayoutDashboard },
   { id: 'analysis', label: 'Analisis', group: 'UTAMA', icon: ScanLine },
   { id: 'evaluation', label: 'Evaluasi Model', group: 'RISET', icon: BarChart3 },
@@ -49,6 +52,10 @@ const NAV_ITEMS: Array<{ id: PageId; label: string; group: string; icon: typeof 
 ]
 
 const PAGE_META: Record<PageId, { title: string; subtitle: string }> = {
+  home: {
+    title: 'Beranda',
+    subtitle: 'Halaman pengantar Cassava Field Lab sebelum masuk ke ruang kerja dashboard.',
+  },
   overview: {
     title: 'Ringkasan Riset',
     subtitle: 'Performa eksperimen CNN vs MobileNetV2, distribusi data, dan akses cepat analisis.',
@@ -115,7 +122,8 @@ function readHistory(): HistoryItem[] {
 
 function getHashPage(): PageId {
   const hash = location.hash.slice(1)
-  return NAV_ITEMS.some((item) => item.id === hash) ? (hash as PageId) : 'overview'
+  if (!hash) return 'home'
+  return NAV_ITEMS.some((item) => item.id === hash) ? (hash as PageId) : 'home'
 }
 
 async function readResponse(response: Response) {
@@ -372,6 +380,20 @@ export default function App() {
   const navGroups = ['UTAMA', 'RISET', 'UTILITAS']
   const currentMeta = PAGE_META[page]
 
+  if (page === 'home') {
+    return (
+      <LandingPage
+        cnn={metrics.cnn}
+        mobilenet={metrics.mobilenet_v2}
+        theme={prefs.theme}
+        apiStatus={apiStatus}
+        device={device}
+        onToggleTheme={() => updatePrefs({ theme: prefs.theme === 'light' ? 'dark' : 'light' })}
+        onNavigate={navigate}
+      />
+    )
+  }
+
   return (
     <div className="app-shell">
       {mobileNavOpen && (
@@ -386,10 +408,11 @@ export default function App() {
         <div className="sidebar-brand-row">
           <a
             className="brand"
-            href="#overview"
+            href="#home"
+            title="Kembali ke Beranda"
             onClick={(e) => {
               e.preventDefault()
-              navigate('overview')
+              navigate('home')
             }}
           >
             <span className="brand-mark">
