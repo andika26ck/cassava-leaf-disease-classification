@@ -36,6 +36,7 @@ Aplikasi web dan eksperimen akademik **Ujian Akhir Praktikum (UAP) Machine Learn
 
 - [Latar Belakang & Tujuan](#latar-belakang--tujuan)
 - [Arsitektur Sistem & Fitur Dashboard](#arsitektur-sistem--fitur-dashboard)
+- [Pipeline End-to-End](#pipeline-end-to-end)
 - [Dataset & Penanganan Imbalance](#dataset--penanganan-imbalance)
 - [Arsitektur Model & Konfigurasi Training](#arsitektur-model--konfigurasi-training)
 - [Hasil Eksperimen Aktual](#hasil-eksperimen-aktual)
@@ -85,6 +86,34 @@ Antarmuka **Cassava Field Lab** terdiri dari halaman **Beranda (Hero)** dan 8 me
 | **Dataset & Metode** | `#dataset` | Stacked bar chart split `Train/Val/Test`, kartu panduan visual & gejala 5 kelas, pipeline 6 tahap, dan spesifikasi arsitektur. |
 | **Riwayat** | `#history` | Log lokal di `localStorage` (maks. 50 entri), statistik kesepakatan 2 model, filter kelas/mode, dan ekspor CSV. |
 | **Laporan & Pengaturan** | `#reports`, `#settings` | Ekspor CSV/JSON, pratinjau lembar ringkasan UAP siap cetak PDF (`@media print`), toggle persen/desimal, serta diagnostik koneksi API. |
+
+---
+
+## Pipeline End-to-End
+
+Seluruh alur eksperimen dari data mentah hingga aplikasi web yang dapat dipakai pengguna akhir dijalankan secara berurutan dan reproduksibel:
+
+```mermaid
+flowchart TD
+    S1["1. Akuisisi & Validasi Data<br/>21.397 citra · SHA-256 · cek decode & label"] --> S2["2. Stratified Split (Seed 42)<br/>Train 14.977 (70%) · Val 3.210 (15%) · Test 3.210 (15%)"]
+    S2 --> S3["3. Preprocessing & Augmentasi<br/>Train: Crop + Flip + Rotate(15°) · Val/Test: Resize 224×224<br/>Normalisasi ImageNet"]
+    S3 --> S4A["4a. Training CNN Baseline<br/>390.661 params · AdamW 3e-4 · Batch 32<br/>Class-Weighted CE · Early Stop (Ep 7)"]
+    S3 --> S4B["4b. Fine-Tuning MobileNetV2<br/>2.230.277 params · ImageNet · AdamW 1e-4 · Batch 16<br/>Class-Weighted CE · Early Stop (Ep 6)"]
+    S4A --> S5["5. Pemilihan Checkpoint Terbaik<br/>Berdasarkan Validation Macro-F1 (CNN Ep 4 · MNetV2 Ep 3)"]
+    S4B --> S5
+    S5 --> S6["6. Evaluasi Held-Out Test Split (3.210 citra)<br/>Accuracy · Macro/Weighted-F1 · Confusion Matrix · Latensi"]
+    S6 --> S7["7. Audit Kualitatif Grad-CAM<br/>4 kasus uji (benar & salah) pada layer konvolusi akhir"]
+    S7 --> S8["8. Deployment & Inferensi Live<br/>FastAPI + PyTorch (Railway) · React + Recharts (Vercel)"]
+```
+
+| Tahap | Implementasi | Artefak Keluaran |
+|---|---|---|
+| **1. Validasi** | `python ml.py validate` | `dataset_report.json` (`0` hilang, `0` corrupt, `0` duplikat) |
+| **2. Split** | `python ml.py split` | `split_manifest.csv` (tetap & identik untuk kedua model) |
+| **3. Training** | `python ml.py train --model <nama>` | `cnn.pt`, `mobilenet_v2.pt`, `*_training.json` (kurva epoch) |
+| **4. Evaluasi** | `python ml.py evaluate --model <nama>` | `*_metrics.json` (metrik global, per kelas, confusion matrix, baseline) |
+| **5. Audit Grad-CAM** | `python inspect_gradcam.py` | Overlay & catatan kualitatif (`docs/GRADCAM_REVIEW.md`) |
+| **6. Serving** | `uvicorn app.main:app` + `vite build` | `/api/health`, `/api/metrics`, `/api/predict` & dashboard interaktif |
 
 ---
 
